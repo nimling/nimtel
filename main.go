@@ -46,6 +46,7 @@ import (
 const (
 	RootKey  = "samna.sa_root_id"
 	OwnerKey = "samna.sa_owner_id"
+	ActorKey = string(semconv.UserIDKey)
 
 	EnvironmentKey = "deployment.environment.name"
 
@@ -86,7 +87,7 @@ func Init(ctx context.Context, cfg Config) (func(context.Context) error, error) 
 	if cfg.ServiceName == "" {
 		return nil, ErrServiceName
 	}
-	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{}))
+	otel.SetTextMapPropagator(propagation.TraceContext{})
 
 	if os.Getenv(EndpointEnv) == "" {
 		slog.SetDefault(logger.New(os.Stdout, cfg.Debug))
@@ -287,5 +288,21 @@ func Organization(ctx context.Context, rootID, ownerID uuid.UUID) context.Contex
 		attribute.String(RootKey, rootID.String()),
 		attribute.String(OwnerKey, ownerID.String()),
 	)
+	return baggage.ContextWithBaggage(ctx, bag)
+}
+
+func Actor(ctx context.Context, actorID uuid.UUID) context.Context {
+	if actorID == uuid.Nil {
+		return ctx
+	}
+	actor, err := baggage.NewMember(ActorKey, actorID.String())
+	if err != nil {
+		return ctx
+	}
+	bag, err := baggage.FromContext(ctx).SetMember(actor)
+	if err != nil {
+		return ctx
+	}
+	trace.SpanFromContext(ctx).SetAttributes(attribute.String(ActorKey, actorID.String()))
 	return baggage.ContextWithBaggage(ctx, bag)
 }

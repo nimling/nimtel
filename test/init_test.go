@@ -76,6 +76,13 @@ func TestOrganizationSetsBaggage(t *testing.T) {
 	require.Equal(t, owner.String(), bag.Member(nimtel.OwnerKey).Value())
 }
 
+func TestActorSetsBaggage(t *testing.T) {
+	actor := uuid.New()
+	ctx := nimtel.Actor(context.Background(), actor)
+	require.Equal(t, "user.id", nimtel.ActorKey)
+	require.Equal(t, actor.String(), baggage.FromContext(ctx).Member(nimtel.ActorKey).Value())
+}
+
 type metricsReceiver struct {
 	collectormetrics.UnimplementedMetricsServiceServer
 	mu            sync.Mutex
