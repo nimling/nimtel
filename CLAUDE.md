@@ -12,8 +12,8 @@ The shared telemetry module for the Nimtech Go servers, consumed with `go get gi
 ## Conventions
 
 1. Nothing app specific enters this module: no models, no samna auth, no consumer imports, no endpoints or secrets. The allowed dependencies are listed in `.claude/rules/packages.md`.
-2. The attribute keys `samna.sa_root_id` and `samna.sa_owner_id` are frozen contracts shared with the collector configuration, named after the claimius columns they carry.
-3. The echo server middleware is `smw.TelemetryMiddleware()` in samna_auth_middleware; it is never duplicated here, and services never call `Organization` themselves.
+2. The attribute keys `samna.sa_root_id` and `samna.sa_owner_id` are frozen contracts shared with the collector configuration, named after the claimius columns they carry. `user.id` is the OpenTelemetry key for the actor of the request.
+3. The echo server middleware is `smw.TelemetryMiddleware()` in samna_auth_middleware; it is never duplicated here, and services never call `Organization` or `Actor` themselves.
 4. Every change with an observable contract gets a test under `test/` before it ships.
 5. Release work goes through the recipes, never a raw `go` command or a hand `git tag`; `~/.claude/rules/tools.md`.
 6. Code, files, git and stack rules are `~/.claude/rules/` and are not restated here.
